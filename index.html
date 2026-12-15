@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор потенциала клиентской базы</title>
+<style>
+:root{--ink:#202633;--muted:#697386;--line:#e6e9ef;--bg:#f5f7fb;--blue:#315ee8;--blue2:#eaf0ff;--green:#147d54;--greenbg:#e9f7f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:28px 18px 48px}
+header{margin-bottom:22px}
+.eyebrow{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--blue);font-weight:750}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.12;margin:8px 0 10px;letter-spacing:-.03em}
+.lead{color:var(--muted);max-width:700px;margin:0}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(27,39,68,.04)}
+h2{font-size:18px;margin:0 0 18px}
+.field{margin:0 0 22px}
+.field:last-child{margin-bottom:0}
+.labelrow{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:9px}
+label{font-weight:650;font-size:14px}
+.value{font-weight:750;font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+input[type=number]{width:145px;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:inherit;font-weight:650;text-align:right;color:var(--ink)}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+.results{background:linear-gradient(145deg,#fff,#f8faff)}
+.biglabel{font-size:13px;color:var(--muted);font-weight:650}
+.big{font-size:clamp(34px,5vw,48px);font-weight:800;letter-spacing:-.04em;line-height:1.1;margin:7px 0 4px;font-variant-numeric:tabular-nums}
+.green{color:var(--green)}
+.sub{font-size:13px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.metric{background:var(--bg);border-radius:12px;padding:13px}
+.metric .k{font-size:12px;color:var(--muted)}
+.metric .v{font-size:21px;font-weight:750;margin-top:3px;font-variant-numeric:tabular-nums}
+.breakdown{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.line{display:flex;justify-content:space-between;gap:12px;margin:8px 0;font-size:14px}
+.line span:first-child{color:var(--muted)}
+.note{background:var(--blue2);border-radius:12px;padding:13px 14px;margin-top:16px;font-size:13px;color:#34466f}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:#fff}
+.secondary{background:#eef1f6;color:var(--ink)}
+.foot{font-size:12px;color:var(--muted);margin-top:16px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.wrap{padding:22px 13px 36px}.panel{padding:18px}.metrics{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Три рычага роста выручки · Инструмент 01</div>
+  <h1>Сколько денег может быть в вашей базе?</h1>
+  <p class="lead">Оцените, сколько дополнительных покупателей и выручки можно получить, если повысить конверсию существующей аудитории — без увеличения размера базы.</p>
+</header>
+<div class="layout">
+  <section class="panel">
+    <h2>Параметры вашей базы</h2>
+    <div class="field">
+      <div class="labelrow"><label for="base">Контактов в базе</label><input id="baseN" type="number" min="0" max="10000000" step="100" value="10000"></div>
+      <input id="base" type="range" min="500" max="100000" step="500" value="10000">
+      <div class="hint">Все контакты, на которые вы ориентируетесь в расчёте.</div>
+    </div>
+    <div class="field">
+      <div class="labelrow"><label for="reachable">Доля базы, с которой можно работать</label><span class="value" id="reachableVal">70%</span></div>
+      <input id="reachable" type="range" min="10" max="100" step="5" value="70">
+      <div class="hint">Например, контакты доступны, актуальны и подходят для коммуникации.</div>
+    </div>
+    <div class="field">
+      <div class="labelrow"><label for="current">Текущая конверсия в покупку</label><span class="value" id="currentVal">0,7%</span></div>
+      <input id="current" type="range" min="0.1" max="30" step="0.1" value="0.7">
+      <div class="hint">Доля покупателей от доступной для работы части базы за выбранный период.</div>
+    </div>
+    <div class="field">
+      <div class="labelrow"><label for="target">Целевая конверсия в покупку</label><span class="value" id="targetVal">1,2%</span></div>
+      <input id="target" type="range" min="0.1" max="30" step="0.1" value="1.2">
+      <div class="hint">Сценарий, которого хотите попробовать достичь.</div>
+    </div>
+    <div class="field">
+      <div class="labelrow"><label for="check">Средний чек, ₽</label><input id="checkN" type="number" min="0" max="100000000" step="500" value="15000"></div>
+      <input id="check" type="range" min="1000" max="100000" step="500" value="15000">
+    </div>
+    <div class="actions">
+      <button class="secondary" id="reset" type="button">Сбросить значения</button>
+    </div>
+  </section>
+  <section class="panel results" aria-live="polite">
+    <h2>Ваш потенциал роста</h2>
+    <div class="biglabel">Дополнительная выручка при целевой конверсии</div>
+    <div class="big green" id="revenue">525 000 ₽</div>
+    <div class="sub">по сравнению с текущим сценарием за выбранный период</div>
+    <div class="metrics">
+      <div class="metric"><div class="k">Доступная часть базы</div><div class="v" id="reachableCount">7 000</div></div>
+      <div class="metric"><div class="k">Покупателей сейчас</div><div class="v" id="buyersNow">49</div></div>
+      <div class="metric"><div class="k">Покупателей при цели</div><div class="v" id="buyersTarget">84</div></div>
+      <div class="metric"><div class="k">Дополнительные покупатели</div><div class="v green" id="extraBuyers">35</div></div>
+    </div>
+    <div class="breakdown">
+      <div class="line"><span>Выручка сейчас</span><strong id="revenueNow">735 000 ₽</strong></div>
+      <div class="line"><span>Выручка при целевой конверсии</span><strong id="revenueTarget">1 260 000 ₽</strong></div>
+      <div class="line"><span>Изменение конверсии</span><strong id="delta">+0,5 п. п.</strong></div>
+    </div>
+    <div class="note" id="message">При неизменном размере базы рост конверсии может дать дополнительные продажи.</div>
+    <p class="foot">Это сценарная оценка, а не прогноз или гарантия. Предполагается, что средний чек сохраняется, а целевая конверсия достигается на той же доступной базе.</p>
+  </section>
+</div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('ru-RU');
+const pct = n => n.toLocaleString('ru-RU',{maximumFractionDigits:1}) + '%';
+function update(){
+  const base = Math.max(0, Number($('base').value)||0);
+  const reach = Number($('reachable').value)/100;
+  const current = Number($('current').value);
+  const target = Number($('target').value);
+  const check = Math.max(0, Number($('check').value)||0);
+  const available = base*reach;
+  const now = available*current/100;
+  const future = available*target/100;
+  const extra = future-now;
+  $('baseN').value = base;
+  $('checkN').value = check;
+  $('reachableVal').textContent = pct(reach*100);
+  $('currentVal').textContent = pct(current);
+  $('targetVal').textContent = pct(target);
+  $('reachableCount').textContent = fmt(available);
+  $('buyersNow').textContent = fmt(now);
+  $('buyersTarget').textContent = fmt(future);
+  $('extraBuyers').textContent = (extra>=0?'+':'')+fmt(extra);
+  $('revenueNow').textContent = fmt(now*check)+' ₽';
+  $('revenueTarget').textContent = fmt(future*check)+' ₽';
+  $('revenue').textContent = (extra*check<0?'−':'')+fmt(Math.abs(extra*check))+' ₽';
+  $('delta').textContent = (target-current>=0?'+':'')+(target-current).toLocaleString('ru-RU',{maximumFractionDigits:1})+' п. п.';
+  $('message').textContent = target>current
+    ? `Если конверсия вырастет с ${pct(current)} до ${pct(target)}, модель показывает примерно ${fmt(extra)} дополнительных покупателей на доступной части базы.`
+    : target<current
+      ? 'Целевая конверсия ниже текущей. Попробуйте задать сценарий роста выше текущего показателя.'
+      : 'Целевая конверсия равна текущей — дополнительного прироста в этой модели нет.';
+}
+$('base').addEventListener('input',update);
+$('baseN').addEventListener('input',()=>{$('base').value=Math.min(100000,Math.max(500,Number($('baseN').value)||500));update();});
+$('reachable').addEventListener('input',update);
+$('current').addEventListener('input',update);
+$('target').addEventListener('input',update);
+$('check').addEventListener('input',update);
+$('checkN').addEventListener('input',()=>{$('check').value=Math.min(100000,Math.max(1000,Number($('checkN').value)||1000));update();});
+$('reset').addEventListener('click',()=>{
+  $('base').value=10000;$('reachable').value=70;$('current').value=0.7;$('target').value=1.2;$('check').value=15000;update();
+});
+update();
+</script>
+</body>
+</html>
